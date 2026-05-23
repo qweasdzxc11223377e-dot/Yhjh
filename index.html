@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👑 لوحة نظام التطوير الأسطوري 90 يوماً - WAEL v2.0</title>
+    <style>
+        :root {
+            --bg-dark: #060913;
+            --card-bg: #0d1527;
+            --gold: #ffb703;
+            --neon-blue: #00d2ff;
+            --neon-green: #39ff14;
+            --text-main: #ffffff;
+            --text-gray: #a0aec0;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 15px;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #070c18, #0f1a34);
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 30px rgba(255, 183, 3, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .main-header {
+            text-align: center;
+            border-bottom: 3px double var(--gold);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 28px;
+            color: var(--gold);
+            text-shadow: 0 0 15px rgba(255, 183, 3, 0.5);
+        }
+
+        /* شاشة التحكم بالأيام والـ XP */
+        .status-box {
+            background: rgba(0, 0, 0, 0.4);
+            border-right: 4px solid var(--neon-blue);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .day-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #111a2e;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 1px solid #1e2e4a;
+        }
+
+        .day-btn {
+            background: var(--neon-blue);
+            color: #000;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .day-btn:hover { opacity: 0.9; }
+
+        .xp-bar-bg {
+            background: #1e293b;
+            height: 16px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--neon-blue);
+            margin-top: 10px;
+        }
+
+        .xp-bar-fill {
+            background: linear-gradient(90deg, var(--neon-blue), var(--gold));
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* تقسيم الشبكة للموقع */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .grid-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid #1e2e4a;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .card-title {
+            color: var(--gold);
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #1e2e4a;
+            padding-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .phase-badge {
+            font-size: 11px;
+            background: #1e293b;
+            color: var(--neon-blue);
+            padding: 2px 8px;
+            border-radius: 10px;
+            border: 1px solid var(--neon-blue);
+        }
+
+        /* قوائم المهام التفاعلية */
+        .schedule-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(3, 7, 18, 0.4);
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--neon-blue);
+            transition: 0.3s;
+        }
+
+        .schedule-item.checked {
+            border-left-color: var(--neon-green);
+            background: rgba(57, 255, 20, 0.05);
+            opacity: 0.7;
+        }
+
+        .schedule-item.checked span {
+            text-decoration: line-through;
+            color: var(--text-gray);
+        }
+
+        .time-badge {
+            background: #1e293b;
+            color: var(--neon-blue);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        .cb-custom {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: var(--neon-green);
+        }
+
+        /* الوجبات والتمارين المتغيرة */
+        .dynamic-box {
+            background: #111a2e;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border: 1px solid #1e2e4a;
+        }
+
+        .dynamic-header {
+            font-weight: bold;
+            color: var(--neon-blue);
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* العادات الذهبية */
+        .habits-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .habit-icon-card {
+            background: #111a2e;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 13px;
+            border: 1px solid #1e2e4a;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .habit-icon-card:hover { border-color: var(--neon-blue); }
+
+        /* منطقة الخطر */
+        .danger-zone {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .danger-grid {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .danger-item {
+            background: #1a1111;
+            border: 1px solid var(--danger);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--danger);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <div class="main-header">
+            <h1>👑 نظام التطوير والتحول الجذري (90 يوماً)</h1>
+            <p>المستضيف الحصري: Wael Mansoor | انضباط الحديد والروح</p>
+        </div>
+
+        <div class="status-box">
+            <div class="day-controls">
+                <button class="day-btn" onclick="changeDay(-1)">⬅️ اليوم السابق</button>
+                <span style="font-size: 20px; font-weight: bold; color: var(--gold);">اليوم الحالي: <span id="currentDayDisplay">1</span> / 90</span>
+                <button class="day-btn" onclick="changeDay(1)">اليوم التالي ➡️</button>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: bold;">
+                <span>المستوى الحالي: <span id="levelDisplay" style="color: var(--gold);">1</span></span>
+                <span id="phaseDisplay" class="phase-badge">مرحلة التأسيس</span>
+            </div>
+            <div class="xp-bar-bg">
+                <div class="xp-bar-fill" id="xpBarFill"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-top: 5px; color: var(--text-gray);">
+                <span>خبرة النظام (XP)</span>
+                <span id="xpTextDisplay">0 / 100</span>
+            </div>
+        </div>
+
+        <div class="grid-layout">
+
+            <div class="section-card">
+                <div class="card-title">📅 1. الجدول الزمني الأساسي</div>
+                
+                <div class="schedule-item" id="sch1">
+                    <div><span class="time-badge">05:00</span><span>الصحوة + كوبين ماء ونفس عميق 💧</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('sch1', 10, this)">
+                </div>
+                <div class="schedule-item" id="sch2">
+                    <div><span class="time-badge">06:30</span><span>المدرسة والدراسة (أعلى طاقة وتركيز) 🎒</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('sch2', 15, this)">
+                </div>
+                <div class="schedule-item" id="sch3">
+                    <div><span class="time-badge">13:00</span><span>شفت المطعم والدوام (الجدية والانضباط) 💼</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('sch3', 25, this)">
+                </div>
+                <div class="schedule-item" id="sch4">
+                    <div><span class="time-badge">21:30</span><span>إغلاق الشاشات والنوم المبكر للاستشفاء 🛌</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('sch4', 10, this)">
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="card-title">💪 2. خطة التدريب اليومية التفاعلية</div>
+                <p style="font-size:12px; color:var(--text-gray); margin-top:0;">التمارين تتغير تلقائياً حسب جدول الـ 90 يوماً المتداول:</p>
+                
+                <div class="dynamic-box">
+                    <div id="workoutContent">جاري تحميل تمارين اليوم...</div>
+                </div>
+
+                <div class="schedule-item" id="exCheck">
+                    <div><span class="time-badge">تمرن</span><span>أكملت كامل تمارين اليوم بجدارة 🔥</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('exCheck', 30, this)">
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="card-title">🍳 3. النظام الغذائي للتنشيف وبناء العضلات</div>
+                <p style="font-size:12px; color:var(--text-gray); margin-top:0;">النظام الغذائي يتبدل يومياً لكسر ثبات الوزن:</p>
+                
+                <div id="foodContent">جاري تحميل وجبات اليوم...</div>
+
+                <div class="schedule-item" id="foodCheck">
+                    <div><span class="time-badge">أكل صحي</span><span>التزمت بحرفية بالوجبات والماكروز اليوم 🍏</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('foodCheck', 20, this)">
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="card-title">🧠 4. ركن ضبط الواجب والتعليم والمهارات</div>
+                
+                <div class="schedule-item" id="edu1">
+                    <div><span class="time-badge">المدرسة</span><span>حل جميع الواجبات المدرسية ومراجعة الدروس 📝</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('edu1', 15, this)">
+                </div>
+                <div class="schedule-item" id="edu2">
+                    <div><span class="time-badge">01:20</span><span>تعلم الإنجليزية (حفظ كلمات + جمل + استماع) 📚</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('edu2', 20, this)">
+                </div>
+                <div class="schedule-item" id="edu3">
+                    <div><span class="time-badge">01:35</span><span>تخطيط الغد + قراءة 10 صفحات من كتاب 📖</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('edu3', 15, this)">
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="card-title">⭐ 5. العادات الذهبية (نقاط فورية)</div>
+                <div class="habits-grid">
+                    <div class="habit-icon-card" onclick="addInstantXp(5, 'شرب 3 لتر ماء كاملة اليوم! 💧')">💧 3 لتر ماء</div>
+                    <div class="habit-icon-card" onclick="addInstantXp(5, 'بدون سكر أو كافيين متأخر! ❌')">🥤 صفر سكر ومقليات</div>
+                    <div class="habit-icon-card" onclick="addInstantXp(5, 'المحافظة التامة على الصلوات والأذكار! 🕋')">🕋 الصلاة بوقتها</div>
+                    <div class="habit-icon-card" onclick="addInstantXp(5, 'تمارين إطالة واستشفاء لعضلاتك! 🧘‍♂️')">🧘‍♂️ إطالات واستشفاء</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="danger-zone">
+            <span style="font-weight: bold; color: var(--danger); font-size: 16px;">🛑 تحذير المخالفات (خصم من مستواك)</span>
+            <div class="danger-grid">
+                <div class="danger-item">السهر وضياع الفجر</div>
+                <div class="danger-item">تخبيص الوجبات السريعة</div>
+                <div class="danger-item">العشوائية وتأجيل الواجبات</div>
+            </div>
+            <button onclick="addInstantXp(-20, 'تم رصد تقصير أو تخبيص في الجدول! ركز يا وائل! ⚠️')" style="background: transparent; border: 1px solid var(--danger); color: var(--danger); padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 15px; width: 100%;">
+                تبليغ ذاتي عن مخالفة أو تراجع في الانضباط (-20 XP)
+            </button>
+        </div>
+
+    </div>
+
+    <script strain="system-logic">
+        // مصفوفة التمارين الدورية (تتغير تلقائياً على مدار 90 يوم)
+        const workoutCycle = [
+            `<strong>💪 يوم القوة العضلية والتحمل:</strong><br>• 3 جولات ضغط (15 تكرار)<br>• 3 جولات سكوات (20 تكرار)<br>• بلانك ثبات (45 ثانية × 3 جولات)<br>• تسلق جبال (20 تكرار)`,
+            `<strong>⚡ يوم حرق الدهون الكثيف (HIIT):</strong><br>• نط حبل: 45 ثانية نط / 15 ثانية راحة (كرر 10 جولات)<br>• بربيز (Burpees) بقوة (10 تكرار × 3 جولات)<br>• جري سريع في المكان (30 ثانية)`,
+            `<strong>🏃‍♂️ يوم الكارديو واللياقة المستهدفة:</strong><br>• مشي سريع جداً أو هرولة (25 دقيقة)<br>• تمارين لانجز (Lunges) للمرونة (15 لكل رجل)<br>• تمارين بطن كرانشز (25 تكرار × 3)`
+        ];
+
+        // مصفوفة الوجبات الدورية (تتغير تلقائياً على مدار 90 يوم)
+        const foodCycle = [
+            `<div class="food-tab"><strong>🍳 الفطور:</strong> 3 بيضات مسلوقة + 50 غ شوفان بالمطبوخ + موز</div>
+             <div class="food-tab"><strong>🍗 الغداء:</strong> صدر دجاج مشوي + رز أسمر + سلطة خضراء كبيرة</div>
+             <div class="food-tab"><strong>🐟 العشاء:</strong> علبة تونة مصفاة من الزيت + خيار وطماطم</div>`,
+            `<div class="food-tab"><strong>🍳 الفطور:</strong> أومليت 3 بيضات بزيت زيتون خفيف + توست أسمر قطعتين</div>
+             <div class="food-tab"><strong>🥩 الغداء:</strong> لحم مفروم قليل الدسم + كينوا أو برغل + خضار سوتيه</div>
+             <div class="food-tab"><strong>🥛 العشاء:</strong> جبن قريش (قليل الدسم) + خيار + رشة حبة بركة</div>`,
+            `<div class="food-tab"><strong>🍳 الفطور:</strong> سكاير أو زبادي يوناني عالي البروتين + حفنة مكسرات نية</div>
+             <div class="food-tab"><strong>🐟 الغداء:</strong> سمك فيليه مشوي أو مطبوخ بالفرن + رز أبيض مسلوق + جرجير</div>
+             <div class="food-tab"><strong>🥚 العشاء:</strong> 3 بيضات مسلوقة + سلطة خضراء مع زيت زيتون</div>`
+        ];
+
+        let day = parseInt(localStorage.getItem('wael_90_day')) || 1;
+        let level = parseInt(localStorage.getItem('wael_90_lvl')) || 1;
+        let xp = parseInt(localStorage.getItem('wael_90_xp')) || 0;
+        const maxXP = 100;
+
+        // تحميل البيانات الأساسية عند تشغيل النظام
+        document.getElementById('currentDayDisplay').innerText = day;
+        document.getElementById('levelDisplay').innerText = level;
+        updateDynamicContent();
+        updateUI();
+
+        function changeDay(direction) {
+            day += direction;
+            if (day < 1) day = 1;
+            if (day > 90) day = 90;
+            
+            localStorage.setItem('wael_90_day', day);
+            document.getElementById('currentDayDisplay').innerText = day;
+            
+            // تصفير الخانات التفاعلية لتشجيع الإنجاز في اليوم الجديد
+            const checkboxes = document.querySelectorAll('.cb-custom');
+            checkboxes.forEach(cb => {
+                cb.checked = false;
+                let item = document.getElementById(cb.parentElement.id);
+                if(item) item.classList.remove('checked');
+            });
+
+            updateDynamicContent();
+            updateUI();
+        }
+
+        function updateDynamicContent() {
+            // تحديد المرحلة بناء على رقم اليوم
+            let phaseText = "مرحلة التأسيس (الأسبوع 1-4)";
+            if (day > 28 && day <= 56) phaseText = "مرحلة الكثافة والأحمال (الأسبوع 5-8)";
+            if (day > 56) phaseText = "مرحلة الإتقان والتنشيف النهائي (الأسبوع 9-12)";
+            document.getElementById('phaseDisplay').innerText = phaseText;
+
+            // اختيار التمرين والوجبة بناء على حساب باقي القسمة الدوري
+            let index = (day - 1) % 3;
+            document.getElementById('workoutContent').innerHTML = workoutCycle[index];
+            document.getElementById('foodContent').innerHTML = foodCycle[index];
+        }
+
+        function toggleItem(id, xpReward, cb) {
+            let item = document.getElementById(id);
+            if (cb.checked) {
+                item.classList.add('checked');
+                modifyXP(xpReward);
+            } else {
+                item.classList.remove('checked');
+                modifyXP(-xpReward);
+            }
+        }
+
+        function addInstantXp(amount, msg) {
+            modifyXP(amount);
+            alert("تحديث فوري للسيستم الأسطوري 📢:\n" + msg);
+        }
+
+        function modifyXP(amount) {
+            xp += amount;
+            if (xp < 0) xp = 0;
+
+            if (xp >= maxXP) {
+                xp -= maxXP;
+                level++;
+                document.getElementById('levelDisplay').innerText = level;
+                alert("👑 LEVEL UP! تهانينا يا وائل! ارتفع مستواك التكتيكي والبدني في نظام الـ 90 يوماً! سحقاً للكسل! 👑");
+            }
+
+            localStorage.setItem('wael_90_lvl', level);
+            localStorage.setItem('wael_90_xp', xp);
+            updateUI();
+        }
+
+        function updateUI() {
+            let pct = (xp / maxXP) * 100;
+            document.getElementById('xpBarFill').style.width = pct + '%';
+            document.getElementById('xpTextDisplay').innerText = xp + ' / ' + maxXP;
+        }
+    </script>
+</body>
+  </html>
